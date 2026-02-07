@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Top-level videos collection (for flashcards)
+    match /videos/{videoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Org courses and nested: units → decks → cards (for flashcards)
+    match /orgs/{orgId}/courses/{courseId}/units/{unitId}/decks/{deckId}/cards/{cardId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Optional: allow reading deck/unit docs if your app needs them later
+    match /orgs/{orgId}/courses/{courseId}/units/{unitId}/decks/{deckId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /orgs/{orgId}/courses/{courseId}/units/{unitId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /orgs/{orgId}/courses/{courseId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /orgs/{orgId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public pages (for publicPageService)
+    match /publicPages/{pageId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
